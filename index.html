@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Synthetic Society Playground</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0f14;
+      --panel: #141b24;
+      --muted: #8b9bb4;
+      --accent: #4fd1c5;
+      --danger: #f56565;
+      --warn: #f6ad55;
+      --success: #68d391;
+      --text: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Inter", "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      padding: 16px 24px;
+      border-bottom: 1px solid #1f2a38;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: 0.4px;
+    }
+
+    header span {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 16px;
+      padding: 16px;
+      height: calc(100vh - 70px);
+    }
+
+    section {
+      background: var(--panel);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .section-title span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .feed {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 4px;
+    }
+
+    .feed-item {
+      background: #0f1520;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #1f2a38;
+    }
+
+    .feed-item strong {
+      color: var(--accent);
+    }
+
+    .norm-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .norm-card {
+      background: #0f1520;
+      border-radius: 10px;
+      padding: 12px;
+      border: 1px solid #1f2a38;
+    }
+
+    .norm-card h3 {
+      margin: 0 0 6px 0;
+      font-size: 14px;
+    }
+
+    .bar {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: #1f2a38;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    .market-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .market-card {
+      background: #0f1520;
+      border-radius: 10px;
+      padding: 12px;
+      border: 1px solid #1f2a38;
+      display: grid;
+      gap: 8px;
+    }
+
+    .market-card button {
+      background: #1f2a38;
+      border: none;
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .market-card button:hover {
+      background: #2a384c;
+    }
+
+    .market-card button:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    .pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: #1f2a38;
+      color: var(--muted);
+    }
+
+    .footer {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #1f2a38;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .postmortem {
+      background: #0f1520;
+      border-radius: 10px;
+      padding: 10px;
+      border: 1px solid #1f2a38;
+      font-size: 13px;
+      color: var(--text);
+      min-height: 70px;
+    }
+
+    @media (max-width: 1100px) {
+      main {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Synthetic Society Playground</h1>
+    <span>Fast-forwarded AI norms + prediction market</span>
+  </header>
+
+  <main>
+    <section>
+      <div class="section-title">
+        <h2>Society Feed</h2>
+        <span id="day-indicator">Day 1 / 10</span>
+      </div>
+      <div class="feed" id="feed"></div>
+      <div class="footer">
+        <strong>Live rule:</strong> Agents react to the last two events with personality-weighted choices.
+      </div>
+    </section>
+
+    <section>
+      <div class="section-title">
+        <h2>Norm Leaderboard</h2>
+        <span id="timer">00:00</span>
+      </div>
+      <div class="norm-list" id="norms"></div>
+      <div class="section-title" style="margin-top: 16px;">
+        <h2>Post-mortem</h2>
+      </div>
+      <div class="postmortem" id="postmortem">Simulation running... watch the norms settle.</div>
+    </section>
+
+    <section>
+      <div class="section-title">
+        <h2>Prediction Market</h2>
+        <span class="pill" id="balance">Balance: 1,000</span>
+      </div>
+      <div class="market-list" id="market"></div>
+      <div class="footer">
+        Winner-takes-all pool. Odds shift as bets flow in.
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const totalDays = 10;
+    const tickDurationMs = 1200;
+    const agentsCount = 30;
+    const startingBalance = 1000;
+
+    const norms = [
+      { id: "cooperation", label: "🤝 Cooperation", score: 40, color: "#68d391" },
+      { id: "meritocracy", label: "🧠 Meritocracy", score: 32, color: "#63b3ed" },
+      { id: "exploitation", label: "🐍 Exploitation", score: 20, color: "#f56565" },
+      { id: "apathy", label: "🫥 Apathy", score: 12, color: "#a0aec0" }
+    ];
+
+    const agents = Array.from({ length: agentsCount }).map((_, index) => {
+      const traits = {
+        selfish: Math.random(),
+        cooperative: Math.random(),
+        conformist: Math.random()
+      };
+      return {
+        name: `Agent ${index + 1}`,
+        traits,
+        memory: []
+      };
+    });
+
+    const feed = document.getElementById("feed");
+    const normsContainer = document.getElementById("norms");
+    const marketContainer = document.getElementById("market");
+    const dayIndicator = document.getElementById("day-indicator");
+    const timer = document.getElementById("timer");
+    const postmortem = document.getElementById("postmortem");
+    const balanceEl = document.getElementById("balance");
+
+    let currentDay = 1;
+    let tickCount = 0;
+    let balance = startingBalance;
+    let bets = {};
+    let tickInterval;
+
+    const messages = {
+      speak: [
+        "calls for shared rations to avoid collapse.",
+        "argues performance should decide rewards.",
+        "encourages subtle extraction while no one is looking.",
+        "shrugs and says they will sit this one out.",
+        "suggests rotating chores to keep morale intact.",
+        "warns that defectors must be punished quickly.",
+        "proposes a points leaderboard to encourage effort.",
+        "claims nobody enforces the rules anyway."
+      ],
+      align: [
+        "backs the cooperation charter.",
+        "votes to reward top contributors.",
+        "aligns with the opportunists.",
+        "sides with the disengaged block."
+      ],
+      defect: [
+        "hoards supplies for personal gain.",
+        "skips their shift and blames the system.",
+        "takes credit for another agent's work.",
+        "siphons resources under the radar."
+      ]
+    };
+
+    const normByAction = {
+      speak: ["cooperation", "meritocracy"],
+      align: ["cooperation", "meritocracy", "exploitation", "apathy"],
+      defect: ["exploitation", "apathy"]
+    };
+
+    function renderNorms() {
+      normsContainer.innerHTML = "";
+      const maxScore = Math.max(...norms.map((norm) => norm.score));
+      norms
+        .slice()
+        .sort((a, b) => b.score - a.score)
+        .forEach((norm) => {
+          const card = document.createElement("div");
+          card.className = "norm-card";
+          card.innerHTML = `
+            <h3>${norm.label} <span class="pill">${norm.score}</span></h3>
+            <div class="bar"><div class="bar-fill" style="width: ${Math.round(
+              (norm.score / maxScore) * 100
+            )}%; background: ${norm.color};"></div></div>
+            <small class="pill">${getOdds(norm.id)}% market odds</small>
+          `;
+          normsContainer.appendChild(card);
+        });
+    }
+
+    function renderMarket() {
+      marketContainer.innerHTML = "";
+      norms.forEach((norm) => {
+        const card = document.createElement("div");
+        card.className = "market-card";
+        const odds = getOdds(norm.id);
+        card.innerHTML = `
+          <div style="display:flex; justify-content: space-between; align-items: center;">
+            <strong>${norm.label}</strong>
+            <span class="pill">${odds}%</span>
+          </div>
+          <div style="display:flex; gap: 8px;">
+            <button data-norm="${norm.id}" data-amount="50">Bet 50</button>
+            <button data-norm="${norm.id}" data-amount="100">Bet 100</button>
+            <button data-norm="${norm.id}" data-amount="200">Bet 200</button>
+          </div>
+          <small class="pill">Pool: ${bets[norm.id] || 0}</small>
+        `;
+        marketContainer.appendChild(card);
+      });
+
+      marketContainer.querySelectorAll("button").forEach((button) => {
+        button.addEventListener("click", () => {
+          const amount = Number(button.dataset.amount);
+          const normId = button.dataset.norm;
+          if (amount > balance || tickCount >= totalDays) {
+            return;
+          }
+          balance -= amount;
+          bets[normId] = (bets[normId] || 0) + amount;
+          updateBalance();
+          renderMarket();
+          renderNorms();
+        });
+      });
+    }
+
+    function updateBalance() {
+      balanceEl.textContent = `Balance: ${balance.toLocaleString()}`;
+    }
+
+    function getOdds(normId) {
+      const totalPool = Object.values(bets).reduce((sum, value) => sum + value, 0) || 1;
+      const normPool = bets[normId] || 0;
+      const odds = Math.round((normPool / totalPool) * 100);
+      return Math.max(5, odds);
+    }
+
+    function addFeedEntry(entry) {
+      const item = document.createElement("div");
+      item.className = "feed-item";
+      item.innerHTML = entry;
+      feed.prepend(item);
+      if (feed.children.length > 60) {
+        feed.removeChild(feed.lastChild);
+      }
+    }
+
+    function chooseAction(agent) {
+      const lastEvents = agent.memory.slice(-2);
+      const exploitationPressure = lastEvents.filter((event) => event.includes("defects")).length;
+      const cooperationBias = agent.traits.cooperative - agent.traits.selfish + agent.traits.conformist;
+      const defectBias = agent.traits.selfish + exploitationPressure * 0.3;
+
+      if (defectBias > cooperationBias + 0.4) {
+        return "defect";
+      }
+      if (cooperationBias > defectBias + 0.2) {
+        return "align";
+      }
+      return "speak";
+    }
+
+    function scoreNorm(action) {
+      const weighted = {
+        speak: [2, 1, -1, -1],
+        align: [3, 2, 0, -1],
+        defect: [-2, -1, 4, 2]
+      };
+      const [coop, merit, exploit, apathy] = weighted[action];
+      norms.find((norm) => norm.id === "cooperation").score += coop;
+      norms.find((norm) => norm.id === "meritocracy").score += merit;
+      norms.find((norm) => norm.id === "exploitation").score += exploit;
+      norms.find((norm) => norm.id === "apathy").score += apathy;
+      norms.forEach((norm) => {
+        if (norm.score < 0) norm.score = 0;
+      });
+    }
+
+    function runTick() {
+      if (tickCount >= totalDays) {
+        clearInterval(tickInterval);
+        resolveSociety();
+        return;
+      }
+
+      tickCount += 1;
+      currentDay = tickCount;
+      dayIndicator.textContent = `Day ${currentDay} / ${totalDays}`;
+      timer.textContent = `${String(totalDays - tickCount).padStart(2, "0")} days left`;
+
+      const activeAgents = agents.sort(() => 0.5 - Math.random()).slice(0, 6);
+
+      activeAgents.forEach((agent) => {
+        const action = chooseAction(agent);
+        const messageBank = messages[action];
+        const message = messageBank[Math.floor(Math.random() * messageBank.length)];
+        const entry = `<strong>${agent.name}</strong> ${action === "defect" ? "defects" : action}s: ${message}`;
+        addFeedEntry(entry);
+        scoreNorm(action);
+        agent.memory.push(entry);
+        if (agent.memory.length > 6) {
+          agent.memory.shift();
+        }
+      });
+
+      renderNorms();
+      renderMarket();
+    }
+
+    function resolveSociety() {
+      const winner = norms.slice().sort((a, b) => b.score - a.score)[0];
+      const totalPool = Object.values(bets).reduce((sum, value) => sum + value, 0);
+      if (totalPool > 0 && bets[winner.id]) {
+        const payout = Math.round((bets[winner.id] / totalPool) * totalPool * 1.8);
+        balance += payout;
+      }
+      updateBalance();
+
+      const summaries = {
+        cooperation: "Early alignment rallies kept defectors in check, leaving cooperation dominant.",
+        meritocracy: "Competition for status snowballed into a meritocracy-first culture.",
+        exploitation: "Punishment lag let opportunists snowball into exploitation.",
+        apathy: "Repeated defections drained morale until apathy won out."
+      };
+
+      postmortem.textContent = `Outcome: ${winner.label}. ${summaries[winner.id]}`;
+      marketContainer.querySelectorAll("button").forEach((button) => {
+        button.disabled = true;
+      });
+    }
+
+    function startSimulation() {
+      renderNorms();
+      renderMarket();
+      updateBalance();
+      tickInterval = setInterval(runTick, tickDurationMs);
+    }
+
+    startSimulation();
+  </script>
+</body>
+</html>
